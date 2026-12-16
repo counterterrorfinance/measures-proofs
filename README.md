@@ -45,8 +45,8 @@ reads the first one against the requirements.
 | 0 | 1 and 24 | Property 1 proved. Property 24: no panic and exact results proved for the 51 functions without a closure; exactness of `sum_nat` and `sum_int` with any closure refuted (the wording, since changed, did not bound what the closure returns); termination and no panic for the two medians unresolved. |
 | 1 | 9, 11, 12, 13, 14 | All five proved as written (`docs/aristotle-run-1.md`). |
 | 2 | 2 to 8, 10, 18 | All nine proved as written (`docs/aristotle-run-2.md`). For the closures of properties 3, 4, 6 and 7, Aristotle added a crate that calls the unchanged code with exactly those closures (`verification/aristotle/run-2/harness`). |
-| 3 | 15 to 17, 19 to 23 | Running. |
-| later | 25 | Not sent yet. |
+| 3 | 15 to 17, 19 to 23 | All eight proved as written (`docs/aristotle-run-3.md`). |
+| 4 | 25 | Running. |
 
 ## How the three versions are tied
 
