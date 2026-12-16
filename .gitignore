@@ -1,0 +1,8 @@
+# Lake build output and the Mathlib cache, rebuilt from lake-manifest.json.
+/.lake/
+# Rust build output.
+target/
+# Python
+__pycache__/
+# Output of scripts/check.py.
+/out/

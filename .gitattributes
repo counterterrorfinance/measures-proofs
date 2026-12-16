@@ -1,0 +1,2 @@
+# LF everywhere, so a build on Windows and a build elsewhere read the same bytes.
+* text=auto eol=lf
