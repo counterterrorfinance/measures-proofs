@@ -37,10 +37,11 @@ function per Lean definition, with no dependency, no `unsafe` and no float.
 `rust/core/REQUIREMENTS.md` states 25 properties: the 23 theorems in plain words, plus "no
 panic, no overflow within the bound" (property 24) and "no result depends on the order of the
 rows" (property 25). Aristotle, a formal verification service run by Harmonic, verified them in
-five runs. Properties 1 to 23 and 25 are proved as written. Of property 24, no panic and exact
-results are proved for every function except the parts below; one part was refuted as first
-worded (the wording has since been corrected) and two are unresolved: that every call returns,
-and that the two medians cannot panic when memory allocation fails. `verification/aristotle/`
+six runs. Properties 1 to 23 and 25 are proved as written. Of property 24, no panic is proved
+for every function but the two medians, and exact results within the bound for every function.
+One part was refuted as first worded and proved once the wording was corrected (run 5). Two
+parts are unresolved: that every call returns, and that the two medians cannot panic when
+memory allocation fails. `verification/aristotle/`
 holds what each run returned, and `docs/aristotle-run-<n>.md` reads each run against the
 requirements.
 
@@ -51,6 +52,7 @@ requirements.
 | 2 | 2 to 8, 10, 18 | All nine proved as written (`docs/aristotle-run-2.md`). For the closures of properties 3, 4, 6 and 7, Aristotle added a crate that calls the unchanged code with exactly those closures (`verification/aristotle/run-2/harness`). |
 | 3 | 15 to 17, 19 to 23 | All eight proved as written (`docs/aristotle-run-3.md`). |
 | 4 | 25 | Proved for all twenty functions it names (`docs/aristotle-run-4.md`). Six of them hold with no bound at all. |
+| 5 | 24, `sum_nat` and `sum_int`, corrected wording | Both proved, for any input (`docs/aristotle-run-5.md`). |
 
 ## How the three versions are tied
 
