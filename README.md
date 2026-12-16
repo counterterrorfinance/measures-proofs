@@ -45,7 +45,8 @@ One part was refuted as first worded and proved once the wording was corrected (
 parts are unresolved: that every call returns, and that the two medians cannot panic when
 memory allocation fails. `verification/aristotle/`
 holds what each run returned, and `docs/aristotle-run-<n>.md` reads each run against the
-requirements.
+requirements. The project itself is open to view and download on Aristotle, with every property, its status and
+the log of each run: https://aristotle.harmonic.fun/projects/67dd2972-1021-5c6f-adb3-75ca2a463f3b
 
 | Run | Properties | Result |
 |---|---|---|
@@ -101,7 +102,8 @@ The Rust port: `cd rust/harness && cargo test --release` (Rust 1.100.1, pinned).
   the export.
 - Mathlib is trusted as published; `leanchecker` replays this module only.
 - Aristotle's proofs are checked on Harmonic's side. It returns the formal statements and keeps the
-  proof source, so those proofs cannot be rebuilt from this repository.
+  proof source, so those proofs cannot be rebuilt from this repository. The project page above
+  shows the same results as Harmonic records them.
 
 ## Layout
 
