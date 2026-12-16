@@ -1,5 +1,7 @@
 # Measures proofs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25308317.svg)](https://doi.org/10.5281/zenodo.25308317)
+
 Machine-checked proofs of the wallet measures of Counter Terror Finance Labs, method 1.1.0.
 
 The measures say, for a wallet or a group of linked wallets, what came in, what went out before
@@ -121,3 +123,9 @@ Apache License 2.0, see `LICENSE`. Copyright 2026 Counter Terror Finance Labs.
 
 Aristotle is a service of Harmonic. This repository is not affiliated with or endorsed by
 Harmonic; the files under `verification/aristotle/` are the lab's results from its runs.
+
+## Cite
+
+Counter Terror Finance Labs. Measures proofs: machine-checked proofs of the wallet measures, method 1.1.0. Zenodo. https://doi.org/10.5281/zenodo.25308317
+
+That DOI always points to the latest release. Release v1.0.0 has its own DOI, https://doi.org/10.5281/zenodo.25308318.
