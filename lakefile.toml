@@ -9,3 +9,9 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Measures"
+
+# Step 3: prints every figure of the specification for cases read as JSON lines.
+# Not a default target: build it with `lake build casefigures`.
+[[lean_exe]]
+name = "casefigures"
+root = "CaseFigures"

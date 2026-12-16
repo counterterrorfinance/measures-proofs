@@ -1,0 +1,11 @@
+[package]
+name = "measures_core"
+version = "0.1.0"
+edition = "2021"
+description = "Measures of one wallet and of a group of wallets, on whole numbers only."
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]

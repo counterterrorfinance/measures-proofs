@@ -1,0 +1,9 @@
+[package]
+name = "measures_harness"
+version = "0.1.0"
+edition = "2021"
+description = "Reads cases as JSON lines and prints every figure the core crate gives. Never sent."
+publish = false
+
+[dependencies]
+measures_core = { path = "../core" }

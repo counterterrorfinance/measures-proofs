@@ -1,6 +1,103 @@
-# Measures proofs: statement of record
+# Measures proofs
 
-This commit holds `Measures.lean` as it was fixed on 15 December 2026: every definition of the
-measures and 23 theorems about them, each proof left as `sorry`. The tag `statements-v1` marks
-it. Later commits add the proofs and may not change any definition or theorem statement;
-`tools/check_statements.py` enforces that, character for character.
+Machine-checked proofs of the wallet measures of Counter Terror Finance Labs, method 1.1.0.
+
+The measures say, for a wallet or a group of linked wallets, what came in, what went out before
+and after a listing time, what share of it left before the freeze, what went to cash-out
+services, and how many days passed from listing to freeze. This repository states them
+formally and proves what they guarantee, so that anyone can check the guarantees without
+trusting the lab.
+
+## What is proved
+
+**In Lean (all 23 theorems, proved and checked here).** `Measures.lean` defines every measure
+and states 23 theorems about them: the splits add up, a share is never above 1, an entry's
+figures agree with its wallets' figures, the order of the input never changes a result, cash-out
+never passes the outflow outside the cluster, and the day count and the median are what they
+say. All 23 are proved. Each depends only on Lean's three standard axioms (`propext`,
+`Classical.choice`, `Quot.sound`): no `sorry`, no new axiom, no `native_decide`.
+`docs/lean-proofs.md` has one line per theorem with its hypotheses in plain words.
+
+**The statements were fixed before the proofs.** The tag `statements-v1` holds `Measures.lean`
+with every proof left as `sorry`, as fixed on 15 December 2026. The check below fails if any
+definition or statement differs from the tag by one character, and it also compares the full
+types Lean reads for the 23 theorems at the tag and now.
+
+**In Rust (verified property by property, in progress).** `rust/core` is the same measures in
+Rust, one function per Lean definition, with no dependency, no `unsafe`, no float and no panic
+on any input. `rust/core/REQUIREMENTS.md` states 25 properties: the 23 theorems in plain words,
+plus "no panic, no overflow within the bound" and "no result depends on the order of the rows".
+These are being verified by Aristotle, a formal verification service run by Harmonic, one run
+at a time. `verification/aristotle/` holds what each run returned and `docs/aristotle-run-0.md`
+reads the first one against the requirements.
+
+| Run | Properties | Result |
+|---|---|---|
+| 0 | 1 and 24 | Property 1 proved. Property 24: no panic and exact results proved for the 51 functions without a closure; exactness of `sum_nat` and `sum_int` with any closure refuted (the wording, since changed, did not bound what the closure returns); termination and no panic for the two medians unresolved. |
+| 1 | 9, 11, 12, 13, 14 | Running. |
+| later | 2 to 8, 10, 15 to 23, 25 | Not sent yet. |
+
+## How the three versions are tied
+
+The measures exist three times: the lab's engine (Python, kept private), the Lean specification,
+and the Rust port.
+
+- **Lean and the engine, by test.** 15,000 generated cases, 3,712,121 values compared, 0
+  different. The comparison caught each of 33 deliberately wrong copies of the specification.
+  `docs/testing-against-the-engine.md`.
+- **Rust and the engine, by test.** The same cases, 0 different; 41 of 42 wrong copies caught
+  (the 42nd is caught by a harness test). `docs/rust-port.md`.
+- **Rust and its properties, by proof.** Aristotle's runs, above.
+- **Lean, by proof.** The 23 theorems.
+
+Only the Lean theorems and the Aristotle results are proofs. The ties to the engine are tests:
+they show agreement on the cases tried and nothing for other inputs.
+
+## Check it yourself
+
+You need git, [elan](https://github.com/leanprover/elan) and Python 3.9 or later, on Linux or
+macOS. The Lean version (v4.36.0) and Mathlib (v4.36.0) are pinned in this repository.
+
+    git clone <this repository>
+    cd measures-proofs
+    lake exe cache get        # Mathlib's published build, about 5 GB
+    python3 scripts/check.py
+
+It runs five checks: the statements against the tag, `lake build` with no error and no sorry,
+the axioms of each theorem, the full types at the tag and now, and a replay of the whole module
+through Lean's kernel with `leanchecker`. The automatic build of this repository runs the same
+script on every push.
+
+The Rust port: `cd rust/harness && cargo test --release` (Rust 1.100.1, pinned).
+
+## What this does not cover
+
+- The tests against the engine cover only the cases generated.
+- The proofs are about the definitions. Whether real data is well formed, and whether a real
+  entry meets the cluster condition of theorem 10, are questions about data.
+- Left out of the specification on purpose: the window and first block of a wallet, the float
+  a share is written as, withheld assets, how rows are built from the chain, and the checks of
+  the export.
+- Mathlib is trusted as published; `leanchecker` replays this module only.
+- Aristotle's proofs are checked on Harmonic's side. It returns the formal statements and keeps the
+  proof source, so those proofs cannot be rebuilt from this repository.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `Measures.lean` | The specification and the 23 proved theorems. |
+| `CaseFigures.lean` | A program that prints every figure of the specification for cases given as JSON lines; used for the comparison with the engine. |
+| `scripts/check.py` | The five checks. |
+| `tools/check_statements.py` | The statement check against the tag, with its tests. |
+| `rust/core` | The Rust port and `REQUIREMENTS.md`. |
+| `rust/harness` | Reads cases, prints figures, and holds the Rust tests. |
+| `verification/aristotle/` | What each Aristotle run returned. |
+| `docs/` | Working records of each step. |
+
+## Licence
+
+Apache License 2.0, see `LICENSE`. Copyright 2026 Counter Terror Finance Labs.
+
+Aristotle is a service of Harmonic. This repository is not affiliated with or endorsed by
+Harmonic; the files under `verification/aristotle/` are the lab's results from its runs.

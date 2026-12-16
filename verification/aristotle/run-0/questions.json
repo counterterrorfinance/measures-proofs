@@ -1,0 +1,96 @@
+﻿{
+  "project_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+  "task": {
+    "project_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+    "agent_task_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+    "status": "COMPLETE",
+    "budget_failure_reason": null,
+    "created_at": "2026-12-15T20:50:00.794924+00:00",
+    "last_updated_at": "2026-12-16T04:57:10.255426+00:00",
+    "started_at": "2026-12-15T20:50:00.794924+00:00",
+    "percent_complete": null,
+    "file_name": null,
+    "description": "measures-core",
+    "output_summary": "Property 1 holds, and most of property 24 holds. One part of property 24 is false: the exactness claim for `sum_nat` and `sum_int` fails, and I have a counterexample for it. Two parts could not be settled with this method: whether every function returns, and the no-panic claim for `median` and `entry_median_days`. `src/lib.rs` was not modified.\n\nAll proofs are about a formal model of your code and of the standard library behaviour it uses, for the release build on x86-64 Linux with panic = unwind. They assume, as is standard for Rust on x86-64, that every object occupies fewer than 2^56 bytes. Each result says what holds when a call returns; none of them proves that the call returns.\n\n## Proved\n\n**Property 1** (`out_before`, `out_from`, `total_out`)\n- For every asset `a`, every `limit: u64` and every `ts: &[Transfer]` whose amounts add up to less than 2^112: `out_before(a, limit, ts) + out_from(a, limit, ts) == total_out(a, ts)` as exact whole numbers.\n- None of the three calls panics on any input.\n- Formal statement: `Spec/ContractsP1.lean`, `out_split_spec`.\n\n**Property 24, no panic: the 49 `pub fn`s without a closure, other than `median` and `entry_median_days`**\n- For every input, a call never panics: no out-of-range index, no division by zero, no overflow panic, no failed allocation.\n- There is no undefined behaviour. When a call finishes, it returns a valid value and gives back its borrowed inputs.\n- Formal statement: `Spec/Property24.lean`, `property24_no_panic_spec`.\n\n**Property 24, exact within the bound: all 51 `pub fn`s without a closure**\n- On inputs within the bound, every result equals the same computation on unbounded whole numbers. The bound is as REQUIREMENTS.md defines it, including the stated special cases for `share` and `round_half_even`.\n- None of the fallback branches listed in the requirement is ever taken:\n  - the `Err` arm of `to_signed`, within the bound;\n  - the `None` and `Err` arms in `days_between`;\n  - the `None` arm of the division in `median`, and the `None` arm of `at_or_zero` when `median` calls it;\n  - the `None` arm on an event amount in `destroyed_where`.\n- Formal statement: `Spec/Property24.lean`, `property24_exact_spec`. Each function's own contract is in the `Spec/Contracts*.lean` files.\n\n**Property 24 for the closure functions `total`, `count_rows`, `net`, `destroyed_where`, `sum_nat`, `sum_int`**\n- These are proved for any caller's instantiation, with any closure whose calls and drop return without panicking. The closure may give different answers on different calls and may use state it reaches by reference or pointer.\n- **No panic:** none of the six ever panics. Each calls the closure exactly once per argument that reaches it, in order, and returns a valid value.\n- **Exact within the bound:**\n  - `total` returns the exact sum of the amounts of the rows the closure answered true.\n  - `count_rows` returns the exact count of true answers, on any input.\n  - `net` returns the exact signed sum of the true rows of asset `a`.\n  - `destroyed_where` returns the exact sum of the destroy events whose time the closure answered true.\n- These six results have no Lean specification file; they are described in prose in the properties table.\n\n## Refuted\n\n**Property 24, exact within the bound, for `sum_nat` and `sum_int`.**\n- The input: two wallets with no rows and no events. This is within the bound.\n- `sum_nat(&ws, |_| u128::MAX)` returns `u128::MAX` instead of 2^129 \u2212 2.\n- `sum_int(&ws, |_| i128::MAX)` returns `i128::MAX` instead of 2^128 \u2212 2.\n- The bound limits the input amounts, not what a caller's closure returns, so the saturating addition can reach its limit.\n- Running `cargo run --release` against the unchanged crate confirms it. The reproducer is `reproducers/property24_sum_nat_sum_int/Cargo.toml` and `reproducers/property24_sum_nat_sum_int/src/main.rs`.\n- Their no-panic part is proved.\n\n## Not settled\n- **Every `pub fn` returns (no endless loop).** The method proves only what holds if a call returns, so this part of property 24 stays open.\n- **No panic for `median` and `entry_median_days`.** In the model, the allocator may refuse any allocation, and \"running out of memory\" cannot be stated as an exception in a formal statement. What is proved:\n  - there is no undefined behaviour on any input;\n  - an empty `values` (for `entry_median_days`: no frozen wallet) never unwinds;\n  - otherwise the call returns the exact result or unwinds.\n\n  The proof rules out capacity overflow and every other panic, but \"the only possible unwind is a failed allocation\" is not itself a checked statement. The `median` contract also assumes `values` occupies fewer than 2^56 bytes.\n\n## Assumptions you accepted\nThese apply to the six closure functions:\n- The standard slice iteration (`into_iter` and `next` on `&[T]`) behaves as documented.\n- The caller's build is a well-formed compilation.\n- The caller's build uses the same layouts and statically dispatched calls for this crate's types and the standard types as this crate's own build does.\n- Inside `net` and `destroyed_where`, the helpers `signed` and `is_destroy` behave exactly as their verified contracts state.\n- Closures that change interior-mutable state stored inline in the closure (a `move`-captured `Cell`, `RefCell`, `Mutex` or atomic) are excluded.\n\n## Notes on reading the results\n- \"Every public function\" means the 57 `pub fn` items of `src/lib.rs`. Compiler-derived trait methods such as `Clone`, `PartialEq` and `Debug` are not included.\n- `is_entered` also counts rows excluded as `ZeroValue` or `Lookalike`; only the Spam exclusion and the Spam asset block a row.\n- `well_formed` rejects a `Reward` row in the stable asset.\n\nThe published specifications are under `Spec/`. `Spec/BUILD.md` explains how to check that they compile on their own; that build does not rerun the proofs.",
+    "read_only": false,
+    "budget_failure_reason_name": null
+  },
+  "questions": [
+    {
+      "question_id": "0c0cffa3-ba67-4183-a2bd-9984433aad5d",
+      "event_id": null,
+      "project_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "agent_task_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "content": "For property 24 on the six functions that take a closure (total, count_rows, net, destroyed_where, sum_nat, sum_int) called with any closure, the proof covers your code for every caller and closure, but it treats the standard library's slice iteration (`<&[T]>::into_iter` and `slice::Iter::next`, as called inside these generic functions) as behaving as documented, rather than re-verifying the standard library for every possible caller. (For the 51 functions without a closure, and for this crate's own uses of these six, the standard library code is verified, not assumed.) Do you accept this assumption for the closure-taking functions?",
+      "suggestions": [
+        "Yes, accept the assumption",
+        "No, leave those claims unresolved unless the standard library code is verified too"
+      ],
+      "response": "Yes, accept the assumption",
+      "created_at": "2026-12-15T20:50:00.794924+00:00",
+      "updated_at": "2026-12-15T20:50:00.794924+00:00",
+      "blocking_since": null,
+      "ever_awaited": false,
+      "answered_at": "2026-12-15T20:50:00.794924+00:00",
+      "ignored_at": null,
+      "state": "ANSWERED"
+    },
+    {
+      "question_id": "4c63e070-a99b-49f0-bfd1-67e56c219abc",
+      "event_id": null,
+      "project_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "agent_task_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "content": "Property 24 for total, count_rows, net, destroyed_where, sum_nat and sum_int (the closure-taking functions): the proof is being extended from closures that answer as a fixed function of their argument to all closures that return without panicking, including closures whose answers vary between calls through state they reach by reference or pointer (e.g. a captured &Cell, &AtomicUsize, Rc<Cell<_>>, Arc<Mutex<_>>). One class can't be covered by the formal statement: closures whose OWN captured state has interior mutability stored inline (e.g. a `move`-captured Cell, RefCell, Mutex or Atomic*, or a struct holding one by value) and that mutate it during a call. Do you accept that exclusion for these six functions?",
+      "suggestions": [
+        "Yes, accept excluding that class of closures",
+        "No, leave the closure-taking part of property 24 unresolved for those closures"
+      ],
+      "response": "Yes, accept excluding that class of closures",
+      "created_at": "2026-12-15T20:50:00.794924+00:00",
+      "updated_at": "2026-12-15T20:50:00.794924+00:00",
+      "blocking_since": null,
+      "ever_awaited": false,
+      "answered_at": "2026-12-15T20:50:00.794924+00:00",
+      "ignored_at": null,
+      "state": "ANSWERED"
+    },
+    {
+      "question_id": "a455cfed-f346-41f6-8825-2480fb321c9c",
+      "event_id": null,
+      "project_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "agent_task_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "content": "For the six closure-taking functions (total, count_rows, net, destroyed_where, sum_nat, sum_int) called with an arbitrary closure from another crate, the proofs cover every closure type and behaviour, but they need two facts about the caller's compiled build that cannot be checked from this crate alone: (a) the caller's build is a well-formed compilation (each function's local variables declared once; true of every real rustc build), and (b) in the caller's build, this crate's types and the standard types these functions use have the same memory layout and the same statically dispatched calls as in this crate's own build (e.g. `Transfer` is 48 bytes with `amount` first, `Event` 48 bytes, `WalletInput` 40 bytes; `into_iter`, `next`, `saturating_add`, the closure's `call`). Both are checked for this crate's own build. Do you accept (a) and (b) as assumptions for these six functions with arbitrary closures?",
+      "suggestions": [
+        "Yes, accept (a) and (b)",
+        "No, leave those claims unresolved"
+      ],
+      "response": "Yes, accept (a) and (b)",
+      "created_at": "2026-12-15T20:50:00.794924+00:00",
+      "updated_at": "2026-12-15T20:50:00.794924+00:00",
+      "blocking_since": null,
+      "ever_awaited": false,
+      "answered_at": "2026-12-15T20:50:00.794924+00:00",
+      "ignored_at": null,
+      "state": "ANSWERED"
+    },
+    {
+      "question_id": "d3951c16-5246-480e-b1e5-ac879dc9758b",
+      "event_id": null,
+      "project_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "agent_task_id": "67dd2972-1021-5c6f-adb3-75ca2a463f3b",
+      "content": "For `net` called with an arbitrary closure (property 24), the general proof reaches the crate's own non-generic helper `signed`. `signed`'s code is verified on its own (property 24 for `signed` itself), but inside the proof for an arbitrary caller's build it can only be used through its verified contract. Do you accept that, for `net` (and, if it turns out to need the same, `destroyed_where` with its helper `is_destroy`) with an arbitrary closure, the result assumes `signed` (and `is_destroy`) behave in the caller's build exactly as their verified contracts state for this crate's build?",
+      "suggestions": [
+        "Yes, accept this",
+        "No, leave those claims unresolved for net / destroyed_where with arbitrary closures"
+      ],
+      "response": "Yes, accept this",
+      "created_at": "2026-12-15T20:50:00.794924+00:00",
+      "updated_at": "2026-12-15T20:50:00.794924+00:00",
+      "blocking_since": null,
+      "ever_awaited": false,
+      "answered_at": "2026-12-15T20:50:00.794924+00:00",
+      "ignored_at": null,
+      "state": "ANSWERED"
+    }
+  ]
+}
