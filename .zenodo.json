@@ -1,0 +1,9 @@
+{
+  "title": "Measures proofs: machine-checked proofs of the wallet measures, method 1.1.0",
+  "upload_type": "software",
+  "description": "Machine-checked proofs of the wallet measures of Counter Terror Finance Labs, method 1.1.0. Measures.lean defines every measure and proves 23 theorems about them in Lean 4. A Rust port of the measures is verified against 25 written properties by Harmonic's Aristotle; the records of every run are in verification/aristotle.",
+  "creators": [{ "name": "Counter Terror Finance Labs" }],
+  "license": "Apache-2.0",
+  "keywords": ["Lean 4", "formal verification", "Rust", "Aristotle", "terrorism financing", "blockchain analytics"],
+  "access_right": "open"
+}
