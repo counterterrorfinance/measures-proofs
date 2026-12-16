@@ -23,6 +23,15 @@ with every proof left as `sorry`, as fixed on 15 December 2026. The check below 
 definition or statement differs from the tag by one character, and it also compares the full
 types Lean reads for the 23 theorems at the tag and now.
 
+**The bridge: Aristotle's model is the specification (proved here).** Aristotle proves that
+each Rust function returns exactly the value of a model function in `Spec/Model.lean`, which it
+writes and returns. `Bridge.lean` proves, in Lean, that every model function equals its
+`Measures.lean` counterpart on the same input (with the hypothesis that amounts are below 2^127
+where the model clamps, which the 2^112 bound gives), and derives the model-level form of all 23
+theorems from the theorems of `Measures.lean`. `Spec/Model.lean` is byte for byte the file
+Aristotle returned. So the link between what Aristotle verified and the specification is checked
+by Lean's kernel; no one's reading is needed for it. `docs/bridge.md` lists every bridge theorem.
+
 **In Rust (verified property by property, in progress).** `rust/core` is the same measures in
 Rust, one function per Lean definition, with no dependency, no `unsafe`, no float and no panic
 on any input. `rust/core/REQUIREMENTS.md` states 25 properties: the 23 theorems in plain words,
@@ -34,8 +43,9 @@ reads the first one against the requirements.
 | Run | Properties | Result |
 |---|---|---|
 | 0 | 1 and 24 | Property 1 proved. Property 24: no panic and exact results proved for the 51 functions without a closure; exactness of `sum_nat` and `sum_int` with any closure refuted (the wording, since changed, did not bound what the closure returns); termination and no panic for the two medians unresolved. |
-| 1 | 9, 11, 12, 13, 14 | Running. |
-| later | 2 to 8, 10, 15 to 23, 25 | Not sent yet. |
+| 1 | 9, 11, 12, 13, 14 | All five proved as written (`docs/aristotle-run-1.md`). |
+| 2 | 2 to 8, 10, 18 | Running. |
+| later | 15 to 17, 19 to 23, 25 | Not sent yet. |
 
 ## How the three versions are tied
 
@@ -48,9 +58,10 @@ and the Rust port.
 - **Rust and the engine, by test.** The same cases, 0 different; 41 of 42 wrong copies caught
   (the 42nd is caught by a harness test). `docs/rust-port.md`.
 - **Rust and its properties, by proof.** Aristotle's runs, above.
+- **Aristotle's model and the specification, by proof.** `Bridge.lean`.
 - **Lean, by proof.** The 23 theorems.
 
-Only the Lean theorems and the Aristotle results are proofs. The ties to the engine are tests:
+Only the Lean theorems, the bridge and the Aristotle results are proofs. The ties to the engine are tests:
 they show agreement on the cases tried and nothing for other inputs.
 
 ## Check it yourself
@@ -58,14 +69,15 @@ they show agreement on the cases tried and nothing for other inputs.
 You need git, [elan](https://github.com/leanprover/elan) and Python 3.9 or later, on Linux or
 macOS. The Lean version (v4.36.0) and Mathlib (v4.36.0) are pinned in this repository.
 
-    git clone <this repository>
+    git clone https://github.com/counterterrorfinance/measures-proofs
     cd measures-proofs
     lake exe cache get        # Mathlib's published build, about 5 GB
     python3 scripts/check.py
 
-It runs five checks: the statements against the tag, `lake build` with no error and no sorry,
-the axioms of each theorem, the full types at the tag and now, and a replay of the whole module
-through Lean's kernel with `leanchecker`. The automatic build of this repository runs the same
+It runs six checks: the statements against the tag, `lake build` with no error and no sorry,
+the axioms of each theorem, the full types at the tag and now, a replay of the whole module
+through Lean's kernel with `leanchecker`, and the bridge (the model file is the one returned,
+it builds, and every bridge declaration rests on the three standard axioms only). The automatic build of this repository runs the same
 script on every push.
 
 The Rust port: `cd rust/harness && cargo test --release` (Rust 1.100.1, pinned).
@@ -88,7 +100,8 @@ The Rust port: `cd rust/harness && cargo test --release` (Rust 1.100.1, pinned).
 |---|---|
 | `Measures.lean` | The specification and the 23 proved theorems. |
 | `CaseFigures.lean` | A program that prints every figure of the specification for cases given as JSON lines; used for the comparison with the engine. |
-| `scripts/check.py` | The five checks. |
+| `scripts/check.py` | The six checks. |
+| `Spec/Model.lean`, `Bridge.lean` | Aristotle's model as returned, and the proof that it equals the specification. |
 | `tools/check_statements.py` | The statement check against the tag, with its tests. |
 | `rust/core` | The Rust port and `REQUIREMENTS.md`. |
 | `rust/harness` | Reads cases, prints figures, and holds the Rust tests. |

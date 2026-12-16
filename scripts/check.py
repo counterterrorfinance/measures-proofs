@@ -3,7 +3,7 @@
     lake exe cache get      # once: Mathlib's published build, about 5 GB
     python3 scripts/check.py
 
-Five checks. Any failure gives exit code 1. The automatic build of this repository runs the
+Six checks. Any failure gives exit code 1. The automatic build of this repository runs the
 same script on every push.
 
 1. The text. tools/check_statements.py: every definition and each of the 23 statements is the
@@ -17,6 +17,9 @@ same script on every push.
    as the same proposition now as it did at the tag.
 5. The replay. `leanchecker`, which comes with the pinned Lean, sends every declaration of the
    built module through Lean's kernel once more.
+6. The bridge. `Spec/Model.lean` is byte for byte the model Aristotle returned (by its sha256),
+   `lake build Spec Bridge` passes, and every declaration of `Bridge` rests on the three
+   allowed axioms only (`BridgeAxioms.lean`).
 
 Needs git (with the tag), elan, and Python 3.9 or later. Works on Linux and macOS.
 """
@@ -33,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TAG = "statements-v1"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+MODEL_SHA256 = "1447facd442f0877ca118d8ba92987de1c22d2fb1a029ca99e614985ff1b6862"
 OUT = ROOT / "out"
 
 
@@ -126,10 +130,33 @@ def main() -> int:
     if not replayed:
         failed = True
 
+    # 6. The bridge.
+    import hashlib
+    model_sha = hashlib.sha256((ROOT / "Spec" / "Model.lean").read_bytes()).hexdigest()
+    model_ok = model_sha == MODEL_SHA256
+    done = run(["lake", "build", "Spec", "Bridge"])
+    blog = text_of(done)
+    bridge_built = done.returncode == 0 and not re.search(r"^error", blog, re.M) \
+        and "declaration uses 'sorry'" not in blog
+    done = run(["lake", "env", "lean", str(ROOT / "BridgeAxioms.lean")])
+    printed = text_of(done)
+    m = re.search(r"declarations with any other axiom: \[([^\]]*)\]", printed)
+    walked = re.search(r"declarations of Bridge walked: (\d+)", printed)
+    bridge_axioms_ok = done.returncode == 0 and m is not None and m.group(1).strip() == "" \
+        and walked is not None
+    print(f"6. bridge: Model.lean {'is the returned file' if model_ok else 'DIFFERS from the returned file'}, "
+          f"build {'passes' if bridge_built else 'FAILED'}, "
+          f"{walked.group(1) if walked else '?'} declarations walked, "
+          f"{'all on the three allowed axioms' if bridge_axioms_ok else 'AXIOM CHECK FAILED'}")
+    if not (model_ok and bridge_built and bridge_axioms_ok):
+        print(blog[-2000:] + printed[-2000:])
+        failed = True
+
     (OUT / "check.json").write_text(json.dumps(
         {"build_errors": errors, "sorries": sorries, "axioms": axioms, "types_same": same,
-         "replayed": replayed}, indent=2) + "\n", encoding="utf-8")
-    print("FAILED" if failed else "All five checks pass.")
+         "replayed": replayed, "bridge_model_sha256": model_sha, "bridge_built": bridge_built,
+         "bridge_axioms_ok": bridge_axioms_ok}, indent=2) + "\n", encoding="utf-8")
+    print("FAILED" if failed else "All six checks pass.")
     return 1 if failed else 0
 
 

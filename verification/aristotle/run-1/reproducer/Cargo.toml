@@ -1,0 +1,10 @@
+[package]
+name = "property13_input"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+measures_core = { path = "../../../../rust/core" }
+
+[workspace]

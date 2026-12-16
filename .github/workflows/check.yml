@@ -27,7 +27,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pytest
           python3 -m pytest -q tools/test_check_statements.py
-      - name: The five checks
+      - name: The six checks
         run: python3 scripts/check.py
 
   rust:

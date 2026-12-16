@@ -10,6 +10,16 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "Measures"
 
+# The bridge: Spec/Model.lean is the pure model Aristotle's contracts speak of, kept byte for
+# byte as returned. Bridge.lean proves that model equal to Measures.lean on encoded input.
+# Not default targets: build them with `lake build Spec Bridge`.
+[[lean_lib]]
+name = "Spec"
+roots = ["Spec.Model"]
+
+[[lean_lib]]
+name = "Bridge"
+
 # Step 3: prints every figure of the specification for cases read as JSON lines.
 # Not a default target: build it with `lake build casefigures`.
 [[lean_exe]]
